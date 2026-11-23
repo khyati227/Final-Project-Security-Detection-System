@@ -1,0 +1,5 @@
+
+[wokwi]
+version = 1
+firmware = "build/IntelligentAssetSecurity.bin"
+elf = "build/IntelligentAssetSecurity.elf"
