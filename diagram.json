@@ -10,8 +10,200 @@
       "top": 0,
       "left": 0,
       "attrs": {}
+    },
+    {
+      "type": "wokwi-membrane-keypad",
+      "id": "keypad",
+      "top": 0,
+      "left": -450,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-lcd1602",
+      "id": "lcd",
+      "top": -260,
+      "left": -100,
+      "attrs": { "pins": "i2c" }
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "slot1_bit1",
+      "top": 0,
+      "left": 340,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "slot1_bit0",
+      "top": 0,
+      "left": 500,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "slot2_bit1",
+      "top": 140,
+      "left": 340,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "slot2_bit0",
+      "top": 140,
+      "left": 500,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "slot3_bit1",
+      "top": 280,
+      "left": 340,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "slot3_bit0",
+      "top": 280,
+      "left": 500,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "apply",
+      "top": 430,
+      "left": 420,
+      "attrs": {
+        "color": "blue",
+        "label": "APPLY (SIM ONLY)"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "red_led",
+      "top": -220,
+      "left": 340,
+      "attrs": { "color": "red" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "green_led",
+      "top": -220,
+      "left": 450,
+      "attrs": { "color": "green" }
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "buzzer",
+      "top": -220,
+      "left": 570,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": 350,
+      "left": -450,
+      "attrs": { "value": "10000" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r2",
+      "top": 390,
+      "left": -450,
+      "attrs": { "value": "10000" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r3",
+      "top": 430,
+      "left": -450,
+      "attrs": { "value": "10000" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r4",
+      "top": 470,
+      "left": -450,
+      "attrs": { "value": "10000" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_red",
+      "top": -140,
+      "left": 300,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_green",
+      "top": -140,
+      "left": 410,
+      "attrs": { "value": "220" }
     }
   ],
-  "connections": [],
+  "connections": [
+    ["slot1_bit1:1", "esp:GND.1", "black", ["v30", "h-150"]],
+    ["slot1_bit1:2", "esp:D12", "green", ["v45", "h-170"]],
+    ["slot1_bit1:3", "esp:3V3", "red", ["v60", "h-190"]],
+
+    ["slot1_bit0:1", "esp:GND.1", "black", ["v30", "h-310"]],
+    ["slot1_bit0:2", "esp:D15", "green", ["v50", "h-320"]],
+    ["slot1_bit0:3", "esp:3V3", "red", ["v60", "h-350"]],
+
+    ["slot2_bit1:1", "esp:GND.1", "black", ["v30", "h-150"]],
+    ["slot2_bit1:2", "esp:D18", "green", ["v45", "h-160"]],
+    ["slot2_bit1:3", "esp:3V3", "red", ["v60", "h-190"]],
+
+    ["slot2_bit0:1", "esp:GND.1", "black", ["v30", "h-310"]],
+    ["slot2_bit0:2", "esp:D19", "green", ["v50", "h-310"]],
+    ["slot2_bit0:3", "esp:3V3", "red", ["v60", "h-350"]],
+
+    ["slot3_bit1:1", "esp:GND.1", "black", ["v30", "h-150"]],
+    ["slot3_bit1:2", "esp:D32", "green", ["v45", "h-150"]],
+    ["slot3_bit1:3", "esp:3V3", "red", ["v60", "h-190"]],
+
+    ["slot3_bit0:1", "esp:GND.1", "black", ["v30", "h-310"]],
+    ["slot3_bit0:2", "esp:D33", "green", ["v50", "h-300"]],
+    ["slot3_bit0:3", "esp:3V3", "red", ["v60", "h-350"]],
+
+    ["apply:1.l", "esp:D5", "green", ["h-190", "v-100"]],
+    ["apply:2.l", "esp:GND.1", "black", ["h-210", "v-120"]],
+
+    ["keypad:R1", "esp:D13", "purple", ["v15", "h180"]],
+    ["keypad:R2", "esp:D14", "purple", ["v25", "h180"]],
+    ["keypad:R3", "esp:D25", "purple", ["v35", "h180"]],
+    ["keypad:R4", "esp:D26", "purple", ["v45", "h180"]],
+
+    ["keypad:C1", "esp:D34", "blue", ["v55", "h190"]],
+    ["keypad:C2", "esp:D35", "blue", ["v65", "h190"]],
+    ["keypad:C3", "esp:VP", "blue", ["v75", "h190"]],
+    ["keypad:C4", "esp:VN", "blue", ["v85", "h190"]],
+
+    ["r1:1", "esp:D34", "blue", ["h-20", "v-20", "h270"]],
+    ["r2:1", "esp:D35", "blue", ["h-30", "v-20", "h270"]],
+    ["r3:1", "esp:VP", "blue", ["h-40", "v-20", "h270"]],
+    ["r4:1", "esp:VN", "blue", ["h-50", "v-20", "h270"]],
+
+    ["r1:2", "esp:3V3", "red", ["h90", "v170", "h410"]],
+    ["r2:2", "esp:3V3", "red", ["h90", "v130", "h410"]],
+    ["r3:2", "esp:3V3", "red", ["h90", "v90", "h410"]],
+    ["r4:2", "esp:3V3", "red", ["h90", "v50", "h410"]],
+
+    ["lcd:GND", "esp:GND.1", "black", ["h-40", "v190"]],
+    ["lcd:VCC", "esp:VIN", "red", ["h-30", "v200"]],
+    ["lcd:SDA", "esp:D21", "cyan", ["h-20", "v210"]],
+    ["lcd:SCL", "esp:D22", "yellow", ["h-10", "v220"]],
+
+    ["esp:D23", "r_red:1", "red", ["h30", "v-100"]],
+    ["r_red:2", "red_led:A", "red", ["v-30"]],
+    ["red_led:C", "esp:GND.1", "black", ["v20", "h-120"]],
+
+    ["esp:D27", "r_green:1", "green", ["h50", "v-120"]],
+    ["r_green:2", "green_led:A", "green", ["v-30"]],
+    ["green_led:C", "esp:GND.1", "black", ["v30", "h-230"]],
+
+    ["buzzer:1", "esp:GND.1", "black", ["v50", "h-330"]],
+    ["buzzer:2", "esp:D4", "orange", ["v70", "h-350"]]
+  ],
   "dependencies": {}
 }

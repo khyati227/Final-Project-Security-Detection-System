@@ -1,2 +1,19 @@
-idf_component_register(SRCS "main.c"
-                    INCLUDE_DIRS ".")
+idf_component_register(
+    SRCS
+        "main.c"
+        "system_state.c"
+        "sensors.c"
+        "keypad.c"
+        "security.c"
+        "inventory.c"
+        "item_tracking.c"
+        "display.c"
+        "alarm.c"
+    INCLUDE_DIRS "."
+    REQUIRES
+        driver
+        esp_driver_gpio
+        esp_driver_i2c
+        esp_driver_ledc
+        esp_timer
+)
