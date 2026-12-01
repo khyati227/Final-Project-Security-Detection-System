@@ -1277,9 +1277,12 @@ static void show_rotating_alert(void)
             snprintf(
                 line2,
                 sizeof(line2),
-                "%s: Slot %d",
+                "%.8s: Slot %c",
                 name,
-                record->current_slot + 1
+                (record->current_slot >= 0 &&
+                record->current_slot < NUM_SLOTS)
+                    ? (char)('1' + record->current_slot)
+                    : '?'
             );
 
             show_message(
