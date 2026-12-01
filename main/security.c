@@ -70,3 +70,8 @@ void security_clear_authorization(Authorization *auth)
     auth->authorized_item = ITEM_EMPTY;
     auth->expires_at_ms = 0;
 }
+
+const char *security_get_access_pin(void)
+{
+    return access_pin;
+}
