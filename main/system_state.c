@@ -979,8 +979,15 @@ void system_handle_key(char key)
 
                 case 'B':
 
-                    inventory_view_active =
-                        !inventory_view_active;
+                    if (authorization.active) {
+
+                        cancel_current_operation();
+
+                    } else {
+
+                        inventory_view_active =
+                            !inventory_view_active;
+                    }
 
                     break;
 
