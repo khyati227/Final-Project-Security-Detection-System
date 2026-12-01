@@ -23,5 +23,5 @@ bool security_is_authorized(const Authorization *auth,
                             uint64_t now_ms);
 
 void security_clear_authorization(Authorization *auth);
-
+const char *security_get_access_pin(void);
 #endif
