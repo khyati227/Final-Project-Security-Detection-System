@@ -836,23 +836,82 @@ void system_handle_snapshot(
         return;
     }
 
-    current_snapshot = *snapshot;
+    ItemRecord previous_records[NUM_ITEMS];
+    SensorSnapshot previous_snapshot = current_snapshot;
 
-    bool had_unacknowledged_alerts =
-        inventory_initialized &&
-        item_tracking_has_unacknowledged_alerts();
+    bool was_initialized = inventory_initialized;
+    bool new_security_incident = false;
+
+    /*
+     * Preserve each item's state before processing
+     * the new sensor snapshot.
+     */
+    for (int i = 0; i < NUM_ITEMS; i++) {
+
+        const ItemRecord *record =
+            item_tracking_get((ItemID)(i + 1));
+
+        previous_records[i] = *record;
+    }
+
+    current_snapshot = *snapshot;
 
     inventory_update(snapshot);
 
-    /*
-     * Evaluate every item using the complete snapshot.
-     * Item tracking is responsible for consuming a
-     * successful single-item authorization.
-     */
     item_tracking_update(
         &authorization,
         get_time_ms()
     );
+
+    /*
+     * Detect new security incidents individually,
+     * even when another alarm is already active.
+     */
+    for (int i = 0; i < NUM_ITEMS; i++) {
+
+        ItemID item = (ItemID)(i + 1);
+
+        const ItemRecord *record =
+            item_tracking_get(item);
+
+        const ItemRecord *previous =
+            &previous_records[i];
+
+        bool current_violation =
+            record->status == ITEM_UNAUTHORIZED_OUT ||
+            record->status == ITEM_MISPLACED ||
+            record->status == ITEM_DUPLICATE;
+
+        bool location_changed = false;
+
+        for (int slot = 0; slot < NUM_SLOTS; slot++) {
+
+            bool previously_present =
+                previous_snapshot.slots[slot] == item;
+
+            bool currently_present =
+                snapshot->slots[slot] == item;
+
+            if (previously_present != currently_present) {
+                location_changed = true;
+            }
+        }
+
+        if (current_violation &&
+            record->alert_latched &&
+            !record->alert_acknowledged) {
+
+            if (!was_initialized ||
+                !previous->alert_latched ||
+                previous->alert_acknowledged ||
+                previous->status != record->status ||
+                previous->current_slot != record->current_slot ||
+                location_changed) {
+
+                new_security_incident = true;
+            }
+        }
+    }
 
     if (!inventory_initialized) {
 
@@ -868,11 +927,11 @@ void system_handle_snapshot(
     }
 
     /*
-     * Interrupt menus when an unacknowledged alarm
-     * becomes active from a previously quiet state.
+     * Interrupt menus whenever a new security
+     * incident occurs, regardless of existing alarms.
      */
-    if (!had_unacknowledged_alerts &&
-        item_tracking_has_unacknowledged_alerts()) {
+    if (new_security_incident) {
+     
 
         clear_temporary_message();
 
