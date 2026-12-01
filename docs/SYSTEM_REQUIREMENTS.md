@@ -1,226 +1,144 @@
 
-# Intelligent Asset Security Detection System
+# System Requirements
 
 ## 1. Project Overview
 
-The Intelligent Asset Security Detection System is an ESP32-based embedded system designed to monitor valuable items, detect unauthorized removals, identify misplaced items, and notify users of security violations.
+The Intelligent Asset Security Detection System monitors valuable items using an ESP32 microcontroller programmed in C and simulated in Wokwi.
 
-The system is developed in C using ESP-IDF and simulated using Wokwi.
-
-## 2. Monitored Items
+## 2. Inventory Requirements
 
 | Item ID | Item | Expected Slot |
 |---------|------|---------------|
-| 1 | Handbag | Slot 1 |
-| 2 | Watch | Slot 2 |
-| 3 | Jewelry | Slot 3 |
+| 1 | Handbag | 1 |
+| 2 | Watch | 2 |
+| 3 | Jewelry | 3 |
 
-Each slot uses two switches to simulate item identification.
-
-| Binary Value | Meaning |
-|--------------|---------|
+| Encoding | Meaning |
+|----------|---------|
 | 00 | Empty |
 | 01 | Handbag |
 | 10 | Watch |
 | 11 | Jewelry |
 
-## 3. Sensor Update Mechanism
+- Each slot uses two switches to represent an item.
+- Apply commits all six sensor readings together.
+- Intermediate switch changes must not update the inventory.
+- All monitored items must be evaluated independently.
+- Initial inventory must be validated before indicating secure status.
 
-- The Apply button is a simulation-only control.
-- Changing individual switches must not immediately trigger an alarm.
-- Pressing Apply commits the readings of all six switches together.
-- The system evaluates the complete inventory after each committed update.
-- Multiple simultaneous removals must be detected.
-- Duplicate item IDs must be detected and flagged.
-- The Apply button must be debounced.
-- The initial inventory must be validated before the system indicates that all items are secure.
+## 3. Authentication Requirements
 
-## 4. Keypad Controls
+- Access PIN: 1234.
+- Owner PIN: 123456.
+- PIN entry must support masking, backspace, cancellation, and length validation.
+- Incorrect or incomplete PINs must be rejected.
+- Entered PINs must not be printed to the serial monitor.
+- Keypad inputs must be debounced.
 
-| Key | Function |
-|-----|----------|
-| A | Request authorized removal |
-| B | View inventory or cancel current operation |
-| C | Acknowledge security alerts |
-| D | Enter owner/admin mode |
-| 0-9 | PIN entry and menu selection |
-| * | Delete the last entered digit |
-| # | Confirm entry or selection |
+## 4. Authorized Removal
 
-## 5. Authentication
-
-### Access PIN
-
-- Fixed PIN: 1234
-- Length: 4 digits
-- Used to authorize item removal.
-
-### Owner PIN
-
-- Fixed PIN: 123456
-- Length: 6 digits
-- Used to access administrative functions.
-
-### PIN Entry Requirements
-
-- Display an asterisk for every entered digit.
-- Pressing * removes the last entered digit.
-- Pressing # submits the entered PIN.
-- Pressing B cancels the current operation.
-- Incorrect PINs must not grant authorization.
-- PINs must not be printed to the serial monitor.
-- Automatic PIN rotation is not required.
-
-These credentials are intended for demonstration purposes only.
-
-## 6. Authorized Removal
-
-1. User presses A.
-2. User enters the access PIN.
-3. User presses # to confirm.
-4. User selects an item:
-   - 1: Handbag
-   - 2: Watch
-   - 3: Jewelry
-5. User presses # to confirm the selection.
-6. A 30-second authorization window begins.
-7. User removes the selected item.
-8. Sensor changes are committed using Apply.
-
-### Authorization Rules
-
-- Authorization applies to only one selected item.
+- Users must authenticate before selecting an item for removal.
+- Authorization applies to one selected item.
+- The authorization window lasts 30 seconds.
 - Authorization is consumed after successful removal.
-- Removing a different item triggers an alert.
-- Authorization expires after 30 seconds if unused.
-- An item removed with valid authorization remains authorized
-  while it is outside the system.
-- Entering a PIN after an unauthorized removal does not
-  retroactively authorize that removal.
-- Returned items must be placed in their expected slots.
+- Unused authorization expires automatically.
+- Active authorization may be canceled.
+- Authorized items remain authorized while outside the system.
+- Late authentication must not retroactively authorize a removal.
 
-## 7. Security Violations
+## 5. Security Monitoring
 
 The system must detect:
 
-- Unauthorized item removal.
-- Items placed in incorrect slots.
-- Duplicate item IDs.
-- Multiple simultaneous unauthorized removals.
+- Unauthorized removals.
+- Misplaced items.
+- Duplicate item identities.
+- Multiple simultaneous removals.
+- New violations during existing security alerts.
 
-Each item must be tracked independently.
+Each item must maintain an independent status and alert record.
 
-Security monitoring must continue during PIN entry,
-inventory viewing, and administrative operations.
+Security monitoring must continue during authentication, inventory viewing, and administrative operations.
 
-## 8. Alarm Behavior
+New security incidents must interrupt pending operations, revoke owner authentication, and cancel remaining authorization.
+
+Unchanged sensor readings must not generate repeated security incidents.
+
+## 6. Alarm Requirements
 
 | Condition | Red LED | Green LED | Buzzer |
 |-----------|---------|-----------|--------|
+| Waiting for initial inventory | OFF | OFF | OFF |
 | All items secure | OFF | ON | OFF |
-| Authorized item outside | OFF | OFF | OFF |
-| Unauthorized removal | ON | OFF | ON |
-| Misplaced item | ON | OFF | ON |
-| Duplicate item | ON | OFF | ON |
-| Alert acknowledged | ON | OFF | OFF |
+| Authorized item outside, no alerts | OFF | OFF | OFF |
+| Security violation | ON | OFF | ON |
+| All alerts acknowledged | ON | OFF | OFF |
 | New security violation | ON | OFF | ON |
-| All items restored and alerts reset | OFF | ON | OFF |
+| All items restored and alerts cleared | OFF | ON | OFF |
 
-When multiple conditions exist, active security alerts
-take priority over authorized removal and secure states.
+Pressing C acknowledges existing alerts without clearing them.
 
-## 9. Alarm Acknowledgment
+Returning an unauthorized missing item must not automatically clear its latched alert.
 
-Pressing C acknowledges existing security alerts.
+## 7. Administrative Requirements
 
-- The buzzer is silenced.
-- The red LED remains active.
-- Existing alerts remain recorded.
-- Missing and misplaced items remain flagged.
-- A new security violation reactivates the buzzer.
-
-Acknowledgment must not clear unresolved alerts.
-
-## 10. Administrative Mode
-
-The owner enters administrative mode by pressing D
-and providing the correct owner PIN.
+Administrative operations require successful owner authentication.
 
 | Option | Function |
 |--------|----------|
 | 1 | Reset resolved alerts |
-| 2 | Replace a lost item |
-| 3 | View the current access PIN |
-| B | Exit administrative mode |
+| 2 | Replace a missing item |
+| 3 | View access PIN |
+| B | Exit |
 
-### Reset Resolved Alerts
+### Alert Reset
 
 - Only resolved alerts may be cleared.
-- Missing, misplaced, or duplicated items must remain flagged.
-- Other unresolved alerts must not be affected.
-- The green LED activates only when all items are secure
-  and no alerts remain.
+- Missing, misplaced, and duplicated items must remain flagged.
+- Selective resetting of resolved alerts must be supported.
 
-### Replace Lost Item
+### Item Replacement
 
-1. Authenticate using the owner PIN.
-2. Select the replacement option.
-3. Select the missing item.
-4. Place the replacement in its expected slot.
-5. Press Apply to commit the sensor readings.
-6. Press # to confirm the replacement.
+- Only unauthorized missing items with latched alerts are eligible.
+- The replacement must be placed in its expected slot.
+- The replacement identity must not be duplicated.
+- A new sensor snapshot and explicit confirmation are required.
+- Invalid selections must clear previous pending selections.
+- Only the selected item's alert may be cleared.
 
-The system must verify that the replacement is in the
-correct slot and that its item ID is not duplicated.
+## 8. LCD Requirements
 
-Only the selected item's resolved alert may be cleared.
+The LCD must display:
 
-Other items must remain monitored throughout the process.
-
-## 11. LCD Requirements
-
-The 16x2 LCD must provide feedback for:
-
-- System startup.
-- Secure system status.
-- Inventory status.
+- Startup and secure status.
+- Current inventory.
 - Masked PIN entry.
-- Incorrect PIN.
-- Successful authentication.
-- Item selection.
-- Authorized removal.
-- Authorization expiration.
-- Unauthorized removal.
-- Misplaced items.
-- Duplicate items.
+- Authentication results.
+- Authorization status and expiration.
+- Missing, misplaced, and duplicated items.
 - Alarm acknowledgment.
-- Administrative menu.
-- Replacement confirmation.
-- Alert reset results.
+- Administrative menus.
+- Reset and replacement results.
 
-When multiple alerts exist, the LCD should rotate
-between messages without blocking system operation.
+Messages must fit within 16 characters per line.
 
-## 12. Software Requirements
+Multiple alerts must rotate without blocking security monitoring.
+
+## 9. Software Requirements
 
 - Use modular C source and header files.
-- Use shared definitions from config.h and types.h.
-- Follow the agreed module interfaces.
-- Avoid conflicting GPIO assignments.
-- Use non-blocking timing wherever possible.
-- Debounce keypad and Apply button inputs.
-- Track each item's security status independently.
-- Continue monitoring sensors during user interactions.
-- Maintain separation between hardware control,
-  inventory tracking, authentication, and system logic.
+- Use shared configuration constants and data structures.
+- Maintain separation between hardware and security logic.
+- Use a central state machine to coordinate modules.
+- Debounce keypad and Apply inputs.
+- Use non-blocking application-level timing.
+- Track security alerts independently for each item.
 
-## 13. Simulation Limitations
+## 10. Limitations
 
-- Switches simulate item identification sensors.
-- The Apply button simulates an atomic inventory update.
-- Item IDs represent categories rather than unique
-  physical objects.
-- Replacement identity relies on owner confirmation.
-- Fixed PINs are used for demonstration purposes.
-- The system is designed for Wokwi simulation and is
-  not a production-ready security product.
+- Hardware is simulated using Wokwi.
+- Slide switches represent item identification sensors.
+- Apply is a simulation-specific control.
+- Fixed PINs are intended for demonstration purposes.
+- Security records are stored in volatile memory.
+- The system is not intended for production deployment.
