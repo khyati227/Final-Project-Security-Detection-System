@@ -704,6 +704,10 @@ static void handle_replacement_key(char key)
 
         if (!item_eligible_for_replacement(item)) {
 
+            replacement_item = ITEM_EMPTY;
+
+            replacement_snapshot_received = false;
+
             set_temporary_message(
                 "Replace Denied",
                 "Item Not Lost"
